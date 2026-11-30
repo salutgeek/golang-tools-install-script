@@ -64,6 +64,8 @@ By default, the script will create `.go` and `go` folders on your home directory
 
 Read more about the [workspace](http://golang.org/doc/code.html).
 
+Before extracting anything, the script compares the SHA-256 of the download with the one go.dev publishes next to the package (`<package>.sha256`), and stops when they differ or when no checksum is published. It needs `sha256sum`, `shasum` or `openssl` for that. Go versions before 1.7 have no published checksum, so the script no longer installs them.
+
 In order to install Go into another location, set the environment variables `$GOROOT` and `$GOPATH` before (un)installing:
 
 ```shell

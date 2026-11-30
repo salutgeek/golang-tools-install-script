@@ -26,6 +26,37 @@ get_latest_version() {
     fi
 }
 
+# Function to get the SHA-256 that go.dev publishes for a package, from the .sha256 file next to it.
+# Prints nothing when that file cannot be downloaded or does not hold a SHA-256.
+get_published_sha256() {
+    local published=""
+
+    if hash wget 2>/dev/null; then
+        published=$(wget -qO- "https://dl.google.com/go/$1.sha256" 2>/dev/null | head -n 1 | tr -d '[:space:]')
+    elif hash curl 2>/dev/null; then
+        published=$(curl -fsL "https://dl.google.com/go/$1.sha256" 2>/dev/null | head -n 1 | tr -d '[:space:]')
+    fi
+
+    # Validate checksum format
+    if [[ "$published" =~ ^[0-9a-f]{64}$ ]]; then
+        echo "$published"
+    else
+        echo ""
+    fi
+}
+
+# Function to compute the SHA-256 of a file with the first tool found on the system.
+# Prints nothing when no tool is found.
+sha256_of() {
+    if hash sha256sum 2>/dev/null; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    elif hash shasum 2>/dev/null; then
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    elif hash openssl 2>/dev/null; then
+        openssl dgst -sha256 "$1" | sed 's/^.*= *//'
+    fi
+}
+
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 
@@ -141,6 +172,31 @@ if [ $? -ne 0 ]; then
     echo "Download failed! Exiting."
     exit 1
 fi
+
+# Nothing is extracted unless the download matches the published checksum.
+echo "Verifying checksum..."
+EXPECTED_SHA256=$(get_published_sha256 "$PACKAGE_NAME")
+if [ -z "$EXPECTED_SHA256" ]; then
+    echo "Could not get the published checksum: https://dl.google.com/go/$PACKAGE_NAME.sha256"
+    echo "Nothing was installed. Exiting."
+    exit 1
+fi
+
+ACTUAL_SHA256=$(sha256_of "$TEMP_DIRECTORY/go.tar.gz")
+if [ -z "$ACTUAL_SHA256" ]; then
+    echo "Could not compute the checksum of the download: sha256sum, shasum or openssl is required."
+    echo "Nothing was installed. Exiting."
+    exit 1
+fi
+
+if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+    echo "Checksum mismatch for $PACKAGE_NAME!"
+    echo "  published:  $EXPECTED_SHA256"
+    echo "  downloaded: $ACTUAL_SHA256"
+    echo "Nothing was installed. Exiting."
+    exit 1
+fi
+echo "Checksum OK: $ACTUAL_SHA256"
 
 echo "Extracting File..."
 mkdir -p "$GOROOT"
