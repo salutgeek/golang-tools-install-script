@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 
-mkdir -p "/tmp/validate-go"
-pushd "/tmp/validate-go"
+WORK=$(mktemp -d)
+trap 'rm -rf "${WORK:?}"' EXIT
+pushd "$WORK"
 go mod init example.com/user/hello
 cat >hello.go <<EOF
 package main

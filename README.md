@@ -2,7 +2,7 @@
 
 Bash script to automate installation and removal of single-user Go language tools.
 
-Feel free to change the variables on the beginning to match whatever version of Go you need.
+It installs the latest version of Go, unless you ask for [another one](#package-install-a-custom-go-version).
 
 Tested working on:
 
@@ -27,8 +27,18 @@ Download and run with `wget` or `curl`.
 wget -q -O - https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash
 
 # or...
-curl https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash
 ```
+
+## :new: Install the latest Go version
+
+The script already installs the latest version by default, but falls back to a version written in the script when it cannot detect the latest one. Pass the `--latest` option to stop instead:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --latest
+```
+
+If Go is already installed, add `--update` to replace it.
 
 ## :package: Install a custom Go version
 
@@ -40,8 +50,20 @@ Pass the `--version` option into the script including the version that you wish 
 wget -q -O - https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --version 1.18
 
 # or you can also specify the patch version
-curl -L https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --version 1.23.1
+curl -fsSL https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --version 1.23.1
 ```
+
+Since Go 1.21, the first release of a series ends in `.0`: use `1.21.0`, not `1.21`.
+
+## :arrows_counterclockwise: Update
+
+Pass the `--update` option to replace the installed version with the latest one, or with the one given by `--version`:
+
+```shell
+curl -fsSL https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --update
+```
+
+The previous version is replaced only once the new one is downloaded, verified and extracted.
 
 ## :no_entry_sign: Uninstall
 
@@ -51,8 +73,10 @@ Pass the `--remove` option into the script:
 wget -q -O - https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --remove
 
 # or...
-curl -L https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --remove
+curl -fsSL https://raw.githubusercontent.com/salutgeek/golang-tools-install-script/master/goinstall.sh | bash -s -- --remove
 ```
+
+This deletes `$GOROOT`, and only when it holds a Go installation. Your workspace (`$GOPATH`) and the variables in your shell profile are kept.
 
 ## :pencil: Notes
 
